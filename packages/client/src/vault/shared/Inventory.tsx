@@ -18,6 +18,9 @@ import { ItemTile } from "../../components/ItemTile.tsx";
 import { ChevronDown, ChevronUp } from "../../components/lib/zaidan/icons.tsx";
 import { HEADING, HEADING_NOTE, LABEL } from "../../components/lib/text.ts";
 import { useApp } from "../../core/app/state.ts";
+import { guest } from "../../core/profile/guest.ts";
+import { useUrl } from "../../core/router.ts";
+import { trashCount } from "../../core/trash/trashPlan.ts";
 import { CollectAll } from "./CollectAll.tsx";
 import { createDragSelect } from "./dragSelect.ts";
 import { createVaultCells, SECTIONS } from "./vaultCells.ts";
@@ -30,12 +33,22 @@ const VAULT_PARTS = ["favorites", "rest"] as const;
 
 export const Inventory = () => {
   const app = useApp();
+  const url = useUrl();
   // Vault only renders this once loaded
   const buckets = () => app.loaded()!.buckets;
   const byStore = () => app.matched().byStore;
 
   const characters = () => app.stores().filter((store) => !store.isVault);
   const vault = () => app.stores().find((store) => store.isVault);
+
+  const junk = () => {
+    const character = app.active();
+
+    return character && guest() === undefined
+      ? trashCount(app.stores(), character)
+      : 0;
+  };
+
   // Always in the manifest
   const vaultCapacity = () => buckets().byHash[BucketHashes.General]!.capacity;
 
@@ -433,6 +446,8 @@ export const Inventory = () => {
                 store={store()}
                 capacity={vaultCapacity()}
                 character={shown().find((one) => !one.isVault)}
+                junk={junk()}
+                onTrash={() => url.push({ trash: true })}
               />
             )}
           </Show>

@@ -2,12 +2,12 @@ import type { DimItem } from "app/inventory/item-types";
 import type { DimStore } from "app/inventory/store-types";
 import { createSignal } from "solid-js";
 
-import type { AppState } from "../../core/app/state.ts";
-import { setOnlyTagMany, tagTarget } from "../../core/items/tags.ts";
-import { storeLabel } from "../../core/profile/moveTargets.ts";
-import { readStored, writeStored } from "../../core/storage.ts";
-import { plural } from "../../core/text.ts";
-import { showToast } from "../../core/toast.ts";
+import type { AppState } from "../app/state.ts";
+import { setOnlyTagMany, tagTarget } from "../items/tags.ts";
+import { storeLabel } from "../profile/moveTargets.ts";
+import { readStored, writeStored } from "../storage.ts";
+import { plural } from "../text.ts";
+import { showToast } from "../toast.ts";
 import {
   isTrash,
   planTrash,

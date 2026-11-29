@@ -34,8 +34,6 @@ export interface TagSnapshot extends TagTarget {
   tagId: string | undefined;
 }
 
-const PROTECTED = new Set(["keep", "pvp", "pve"]);
-
 const FAVORITE = "favorite";
 
 const EMPTY: Held = { defs: [], items: [], queued: [], since: 0 };
@@ -368,13 +366,6 @@ export const tagSummary = (items: { id: string }[]): TagSummary => {
   return { mixed: false, current: tag, label: tag?.label ?? "No tag" };
 };
 
-/** Current tags, for writeTags to undo a bulk write */
-export const snapshotTags = (targets: TagTarget[]): TagSnapshot[] =>
-  targets.map((target) => ({
-    ...target,
-    tagId: tagFor(target.instanceId)?.id,
-  }));
-
 /** Whether the item is a favorite, independent of its tag */
 export const isFavorite = (instanceId: string): boolean =>
   assigned().get(instanceId)?.has(FAVORITE) ?? false;
@@ -391,13 +382,6 @@ export const setFavorite = (targets: TagTarget[], favorite: boolean): void => {
       updatedAt,
     })),
   );
-};
-
-/** Whether the item is a favorite or carries a tag that guarded bulk actions skip */
-export const protectedTag = (instanceId: string): boolean => {
-  const def = tagFor(instanceId);
-
-  return isFavorite(instanceId) || (def !== undefined && PROTECTED.has(def.id));
 };
 
 publishDefs();

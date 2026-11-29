@@ -30,7 +30,6 @@ const FILTER_INPUT = "h-7 py-0.5";
 
 const SCOPES: Record<Tab, string> = {
   vault: "Filter items",
-  triage: "Filter items",
   collections: "Filter weapons",
   triumphs: "Filter triumphs",
   activities: "Filter activities",

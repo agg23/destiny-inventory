@@ -168,7 +168,6 @@
   }
 
   .row .item-grid .item-tile.small,
-  .triage-grid .item-tile.small,
   .collections-grid .item-tile.small,
   .weapon-page .item-tile.small,
   .loadout-page .item-tile.small,
@@ -580,12 +579,6 @@
     height: 0.75rem;
     margin-left: auto;
     opacity: 0.75;
-  }
-
-  /* .tile-edge is taken by selection and masterwork */
-  .triage-grid .item-tile.pinned {
-    outline: 1px solid var(--fg);
-    outline-offset: 1px;
   }
 
   .item-tile.neverseen img {

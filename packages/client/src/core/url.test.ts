@@ -15,7 +15,7 @@ describe("reading params", () => {
     expect(readParam("range", undefined)).toBe("30d");
     expect(readParam("q", undefined)).toBe("");
     expect(readParam("view", undefined)).toBe("recent");
-    expect(readParam("tagged", undefined)).toBe(false);
+    expect(readParam("trash", undefined)).toBe(false);
     expect(readParam("pin", undefined)).toEqual([]);
   });
 
@@ -28,8 +28,8 @@ describe("reading params", () => {
   });
 
   it("reads a flag only when it is set", () => {
-    expect(readParam("tagged", "1")).toBe(true);
-    expect(readParam("tagged", "0")).toBe(false);
+    expect(readParam("trash", "1")).toBe(true);
+    expect(readParam("trash", "0")).toBe(false);
   });
 
   it("ignores a count that is not a number", () => {
@@ -59,8 +59,8 @@ describe("writing params", () => {
   });
 
   it("writes a flag as one, or drops it", () => {
-    expect(writeParams({ tagged: true })).toEqual({ tagged: "1" });
-    expect(writeParams({ tagged: false })).toEqual({ tagged: undefined });
+    expect(writeParams({ trash: true })).toEqual({ trash: "1" });
+    expect(writeParams({ trash: false })).toEqual({ trash: undefined });
   });
 
   it("joins with a separator the query string leaves alone", () => {
@@ -81,11 +81,11 @@ describe("writing params", () => {
   });
 
   it("survives a round trip", () => {
-    const written = writeParams({ pin: ["1", "2"], days: 7, tagged: true });
+    const written = writeParams({ pin: ["1", "2"], days: 7, trash: true });
 
     expect(readParam("pin", written.pin)).toEqual(["1", "2"]);
     expect(readParam("days", written.days)).toBe(7);
-    expect(readParam("tagged", written.tagged)).toBe(true);
+    expect(readParam("trash", written.trash)).toBe(true);
   });
 });
 

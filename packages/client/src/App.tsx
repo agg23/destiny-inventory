@@ -26,6 +26,8 @@ import { Rail } from "./components/rail/Rail.tsx";
 import { SignIn } from "./components/SignIn.tsx";
 import { TagConfirm } from "./components/TagConfirm.tsx";
 import { Toasts } from "./components/Toasts.tsx";
+import { TrashSheet } from "./components/TrashSheet.tsx";
+import { TrashWatch } from "./components/TrashWatch.tsx";
 import { UpdateDialog } from "./components/UpdateDialog.tsx";
 import { createActiveCharacter } from "./core/app/activeCharacter.ts";
 import { createAutotagger } from "./core/app/autotagger.ts";
@@ -62,9 +64,8 @@ import { showToast } from "./core/toast.ts";
 import { syncOrders } from "./core/todo/orders.ts";
 import { startUpdateCheck } from "./core/update.ts";
 import { tabHref, TABS, type Tab } from "./core/url.ts";
-import { TrashWatch } from "./triage/shared/TrashWatch.tsx";
 
-const RAILED: Tab[] = ["vault", "triage", "todo", "loadouts"];
+const RAILED: Tab[] = ["vault", "todo", "loadouts"];
 
 export const App = (props: { primed?: LoadResult; children?: JSX.Element }) => {
   const url = useUrl();
@@ -162,7 +163,7 @@ export const App = (props: { primed?: LoadResult; children?: JSX.Element }) => {
 
   onCleanup(subscribeStores((next) => setMoved([...next])));
 
-  const filtersItems = () => tab() === "vault" || tab() === "triage";
+  const filtersItems = () => tab() === "vault";
 
   const itemEngine = itemSearch(stores, defs);
 
@@ -325,6 +326,7 @@ export const App = (props: { primed?: LoadResult; children?: JSX.Element }) => {
               <Rail />
             </Show>
             <CompareSheet />
+            <TrashSheet />
           </AppContext.Provider>
         </div>
 

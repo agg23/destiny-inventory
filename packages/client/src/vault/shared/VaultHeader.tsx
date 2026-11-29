@@ -3,6 +3,8 @@ import { Show } from "solid-js";
 
 import { Checkbox } from "../../components/lib/Checkbox.tsx";
 import { Select } from "../../components/lib/Select.tsx";
+import { TrashGlyph } from "../../components/lib/TrashGlyph.tsx";
+import { Button } from "../../components/lib/zaidan/button.tsx";
 import { Separator } from "../../components/lib/zaidan/separator.tsx";
 import { vaultable } from "../../core/profile/moveTargets.ts";
 import {
@@ -18,6 +20,8 @@ export const VaultHeader = (props: {
   store: DimStore;
   capacity: number;
   character: DimStore | undefined;
+  junk: number;
+  onTrash: () => void;
 }) => (
   <div class="flex h-(--banner) items-center gap-3 rounded-lg border bg-card px-3">
     <img class="size-8 shrink-0" src={props.store.icon} alt="" />
@@ -28,6 +32,14 @@ export const VaultHeader = (props: {
       </div>
     </div>
     <div class="ml-auto flex shrink-0 items-center gap-3">
+      <Show when={props.junk > 0}>
+        <Button size="sm" variant="outline" onClick={() => props.onTrash()}>
+          <TrashGlyph />
+          Trash items
+          <span class="text-muted-foreground tabular-nums">{props.junk}</span>
+        </Button>
+        <Separator orientation="vertical" class="mx-1 my-auto h-6" />
+      </Show>
       <Show when={props.character}>
         {(character) => (
           <>

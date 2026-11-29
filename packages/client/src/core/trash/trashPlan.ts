@@ -4,8 +4,8 @@ import { spaceLeftForItem } from "app/inventory/stores-helpers";
 import { isClassCompatible } from "app/utils/item-utils";
 import { BucketHashes } from "data/d2/generated-enums";
 
-import { tagFor, type TagTarget } from "../../core/items/tags.ts";
-import { plural } from "../../core/text.ts";
+import { tagFor, type TagTarget } from "../items/tags.ts";
+import { plural } from "../text.ts";
 
 const TRASH_TAG = "junk";
 
@@ -39,6 +39,16 @@ export const slotContents = (
     (item) => item.location.hash === bucketHash && !item.equipped,
   );
 
+/** Bucket categories a trash run walks */
+export const TRASH_CATEGORIES = ["Weapons", "Armor"];
+
+const dismantleable = (item: DimItem, character: DimStore): boolean =>
+  isTrash(item) &&
+  !item.equipped &&
+  item.location.hash !== BucketHashes.LostItems &&
+  (item.owner === character.id || !item.notransfer) &&
+  isClassCompatible(item.classType, character.classType);
+
 /** Trash for one slot that the character could dismantle, wherever it sits */
 export const trashFor = (
   stores: DimStore[],
@@ -49,13 +59,18 @@ export const trashFor = (
     .flatMap((store) => store.items)
     .filter(
       (item) =>
-        item.bucket.hash === bucketHash &&
-        isTrash(item) &&
-        !item.equipped &&
-        item.location.hash !== BucketHashes.LostItems &&
-        (item.owner === character.id || !item.notransfer) &&
-        isClassCompatible(item.classType, character.classType),
+        item.bucket.hash === bucketHash && dismantleable(item, character),
     );
+
+/** Trash across every slot a run walks that the character could dismantle */
+export const trashCount = (stores: DimStore[], character: DimStore): number =>
+  stores
+    .flatMap((store) => store.items)
+    .filter(
+      (item) =>
+        TRASH_CATEGORIES.includes(item.bucket.sort ?? "") &&
+        dismantleable(item, character),
+    ).length;
 
 /** Trash still waiting to be moved in */
 export const trashQueue = (

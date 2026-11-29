@@ -1,19 +1,8 @@
 import { useBeforeLeave } from "@solidjs/router";
 import { createEffect, on, Show } from "solid-js";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "../../components/lib/zaidan/alert-dialog.tsx";
-import { Button } from "../../components/lib/zaidan/button.tsx";
-import { WarningBanner } from "../../components/WarningBanner.tsx";
-import { useApp } from "../../core/app/state.ts";
-import { plural } from "../../core/text.ts";
+import { useApp } from "../core/app/state.ts";
+import { plural } from "../core/text.ts";
 import {
   advanceTrash,
   bindTrash,
@@ -22,7 +11,18 @@ import {
   stopTrash,
   trashRun,
   trashStopping,
-} from "./trashRun.ts";
+} from "../core/trash/trashRun.ts";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./lib/zaidan/alert-dialog.tsx";
+import { Button } from "./lib/zaidan/button.tsx";
+import { WarningBanner } from "./WarningBanner.tsx";
 
 /** Drives the trash run from any page */
 export const TrashWatch = () => {
@@ -43,10 +43,7 @@ export const TrashWatch = () => {
     if (typeof event.to === "string") {
       const to = new URL(event.to, location.origin);
 
-      if (
-        to.pathname === "/triage" &&
-        to.searchParams.get("step") === "trash"
-      ) {
+      if (to.searchParams.get("trash") === "1") {
         return;
       }
     }

@@ -31,11 +31,6 @@ const flag = (): Codec<boolean> => ({
   write: (value) => (value ? "1" : undefined),
 });
 
-const flagOn = (): Codec<boolean> => ({
-  read: (raw) => raw !== "0",
-  write: (value) => (value ? undefined : "0"),
-});
-
 const count = (): Codec<number | undefined> => ({
   read: (raw) => {
     const parsed = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
@@ -53,14 +48,6 @@ const ids = (): Codec<string[]> => ({
 const HISTORY_TABS = ["recent", "series", "map"] as const;
 
 export type HistoryTab = (typeof HISTORY_TABS)[number];
-
-export const TRIAGE_STEPS = ["tag", "compare", "trash"] as const;
-
-export type TriageStep = (typeof TRIAGE_STEPS)[number];
-
-export const TRIAGE_SORTS = ["received", "power", "name", "type"] as const;
-
-export type TriageSort = (typeof TRIAGE_SORTS)[number];
 
 export const GROUPINGS = ["type", "source"] as const;
 
@@ -120,13 +107,8 @@ const PARAMS = {
   shown: count(),
   rung: text(),
   run: text(),
-  step: choice(TRIAGE_STEPS, "tag"),
-  sort: choice(TRIAGE_SORTS, "received"),
-  tagged: flag(),
-  guard: flagOn(),
+  trash: flag(),
   dry: flag(),
-  tag: filled("junk"),
-  group: count(),
   kind: choice(KINDS, "weapon"),
   by: choice(GROUPINGS, "type"),
   layout: choice(LAYOUTS, "grid"),
@@ -184,7 +166,6 @@ export const writeParams = (
 
 export const TABS = [
   "vault",
-  "triage",
   "collections",
   "triumphs",
   "activities",

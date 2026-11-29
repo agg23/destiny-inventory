@@ -2,8 +2,8 @@ import type { DimItem } from "app/inventory/item-types";
 import type { DimStore } from "app/inventory/store-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { AppState } from "../../core/app/state.ts";
-import { setOnlyTag, tagFor } from "../../core/items/tags.ts";
+import type { AppState } from "../app/state.ts";
+import { setOnlyTag, tagFor } from "../items/tags.ts";
 import {
   advanceTrash,
   bindTrash,
@@ -16,7 +16,7 @@ import {
   trashRun,
 } from "./trashRun.ts";
 
-vi.mock("../../core/toast.ts", () => ({ showToast: vi.fn() }));
+vi.mock("../toast.ts", () => ({ showToast: vi.fn() }));
 
 vi.mock("app/inventory/stores-helpers", () => ({
   spaceLeftForItem: () => 100,
