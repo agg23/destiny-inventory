@@ -7,6 +7,7 @@ import type { LoadResult } from "../../core/profile/loadTypes.ts";
 import { vaultable } from "../../core/profile/moveTargets.ts";
 import type { Url } from "../../core/router.ts";
 import type { SearchEngine } from "../../core/search/search.ts";
+import { TRIUMPH_SEARCH } from "../../core/triumphs/triumphSearch.ts";
 import {
   collectionsHref,
   entryHref,
@@ -31,6 +32,7 @@ const SCOPES: Record<Tab, string> = {
   vault: "Filter items",
   triage: "Filter items",
   collections: "Filter weapons",
+  triumphs: "Filter triumphs",
   activities: "Filter activities",
   todo: "Filter todos",
   history: "Filter runs",
@@ -91,14 +93,29 @@ export const HeaderSearch = (props: Props) => {
           <Show
             when={props.tab === "collections"}
             fallback={
-              <SearchField
-                wrapper={FILTER}
-                class={FILTER_INPUT}
-                placeholder={SCOPES[props.tab]}
-                value={props.query}
-                onInput={(e) => props.onQuery(e.currentTarget.value)}
-                onClear={() => props.onQuery("")}
-              />
+              <Show
+                when={props.tab === "triumphs"}
+                fallback={
+                  <SearchField
+                    wrapper={FILTER}
+                    class={FILTER_INPUT}
+                    placeholder={SCOPES[props.tab]}
+                    value={props.query}
+                    onInput={(e) => props.onQuery(e.currentTarget.value)}
+                    onClear={() => props.onQuery("")}
+                  />
+                }
+              >
+                <SearchBar
+                  class={FILTER}
+                  inputClass={FILTER_INPUT}
+                  query={props.query}
+                  placeholder={SCOPES.triumphs}
+                  engine={TRIUMPH_SEARCH}
+                  onQuery={props.onQuery}
+                  onPreview={props.onPreview}
+                />
+              </Show>
             }
           >
             <SearchBar

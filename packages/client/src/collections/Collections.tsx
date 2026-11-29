@@ -2,6 +2,7 @@ import { useNavigate } from "@solidjs/router";
 import { BucketHashes } from "data/d2/generated-enums";
 import { createMemo, For, Show } from "solid-js";
 
+import { CategoryRail } from "../components/CategoryRail.tsx";
 import { Heading } from "../components/Heading.tsx";
 import { cn } from "../components/lib/cn.ts";
 import { Loading } from "../components/lib/Loading.tsx";
@@ -36,7 +37,6 @@ import { CollectionTabs } from "./shared/CollectionTabs.tsx";
 import { CollectionTile } from "./shared/CollectionTile.tsx";
 import { EntryList } from "./shared/EntryList.tsx";
 import { CLASS_LABELS, Filters } from "./shared/Filters.tsx";
-import { Rail } from "./shared/Rail.tsx";
 import { SlotRows } from "./shared/SlotRows.tsx";
 
 const WEAPON_SLOTS = [
@@ -263,7 +263,7 @@ export const Collections = () => {
         }
       >
         <div class="grid grid-cols-[var(--store-column)_minmax(0,1fr)] items-start gap-4 p-4">
-          <Rail
+          <CategoryRail
             sections={sections()}
             picked={picked()}
             allCount={tally(entries().filter(railTest()))}

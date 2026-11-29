@@ -13,8 +13,10 @@ import D2Sources from "../../../vendor/DIM/src/data/d2/source-info-v2.ts";
 import {
   coreItem,
   detailItem,
+  gearByName,
   hasDetail,
   isShipped,
+  recordReward,
   resolveClosure,
   slimActivity,
   slimActivitySet,
@@ -57,6 +59,7 @@ const PRESENTATION_NODES = "DestinyPresentationNodeDefinition";
 const ACTIVITIES = "DestinyActivityDefinition";
 const VENDORS = "DestinyVendorDefinition";
 const OBJECTIVES = "DestinyObjectiveDefinition";
+const RECORDS = "DestinyRecordDefinition";
 const SKULLS = "DestinyActivitySelectableSkullCollectionDefinition";
 const SOCKET_TYPES = "DestinySocketTypeDefinition";
 
@@ -510,6 +513,15 @@ const main = async () => {
       shipped,
       table(manifest, COLLECTIBLES) ?? {},
     ),
+  );
+  const gear = gearByName(tables.items);
+  await emit(
+    "RecordReward",
+    Object.values(table(manifest, RECORDS) ?? {}).flatMap((record) => {
+      const reward = recordReward(record, tables.items, gear);
+
+      return reward ? [reward] : [];
+    }),
   );
   const detailFile = await emit("detail", detail);
   await emit("plugsets", plugsets);

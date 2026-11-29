@@ -145,15 +145,22 @@ export const SearchBar = (props: Props) => {
 
   createEffect(() => props.onPreview?.(highlighted()?.query));
 
-  const suggested = createMemo(() => {
+  const completed = createMemo(() => {
     if (!focused() || caret() !== props.query.length) {
-      return "";
+      return undefined;
     }
 
-    const full = props.engine.completion(props.query, caret());
-
-    return full === undefined ? "" : full.slice(props.query.length);
+    return props.engine.completion(props.query, caret());
   });
+
+  // No ghost for category:m -> category:"monument of triumph"
+  const suggested = (): string => {
+    const full = completed();
+
+    return full !== undefined && full.startsWith(props.query)
+      ? full.slice(props.query.length)
+      : "";
+  };
 
   const ghost = createMemo(() => {
     const row = highlighted()?.query;
@@ -176,7 +183,7 @@ export const SearchBar = (props: Props) => {
       return row.query;
     }
 
-    return suggested() === "" ? undefined : props.query + suggested();
+    return completed();
   };
 
   const put = (query: string) => {
@@ -297,16 +304,16 @@ export const SearchBar = (props: Props) => {
   };
 
   const onBlur = () => {
-    const completed = props.query + suggested();
+    const full = completed() ?? props.query;
 
     setFocused(false);
     setOpen(false);
 
-    if (completed !== props.query) {
-      put(completed);
+    if (full !== props.query) {
+      put(full);
     }
 
-    commit(completed);
+    commit(full);
   };
 
   const drop = (query: string) => {

@@ -1,23 +1,9 @@
-import type {
-  D2ManifestDefinitions,
-  DefinitionTable,
-} from "app/destiny2/d2-definitions";
-import type {
-  DestinyGlobalConstantsDefinition,
-  DestinyObjectiveProgress,
-} from "bungie-api-ts/destiny2";
+import type { DestinyObjectiveProgress } from "bungie-api-ts/destiny2";
 import { DestinyRecordState } from "bungie-api-ts/destiny2";
 import { groupBy, sumBy } from "es-toolkit";
 
-import { defs } from "../profile/defs.ts";
+import { defs, globalConstants } from "../profile/defs.ts";
 import type { CharacterRecords, OrderRewards } from "../profile/loadTypes.ts";
-
-// DIM's manifest type predates the table
-type Manifest = D2ManifestDefinitions & {
-  GlobalConstants: DefinitionTable<DestinyGlobalConstantsDefinition>;
-};
-
-const manifest = (): Manifest | undefined => defs() as Manifest | undefined;
 
 export interface Challenge {
   hash: number;
@@ -50,20 +36,15 @@ export const objectiveTotals = (
   goal: sumBy(objectives, (step) => step.completionValue),
 });
 
-const constants = (
-  loaded: Manifest,
-): DestinyGlobalConstantsDefinition | undefined =>
-  Object.values(loaded.GlobalConstants.getAll())[0];
-
 const challengeNodes = (): { node: number; records: number[] }[] => {
-  const loaded = manifest();
+  const loaded = defs();
 
   if (!loaded) {
     return [];
   }
 
   const card = loaded.EventCard.getOptional(
-    constants(loaded)?.seasonalHubEventCardHash ?? 0,
+    globalConstants()?.seasonalHubEventCardHash ?? 0,
   );
   const root = loaded.PresentationNode.getOptional(
     card?.weeklyChallengesPresentationNodeHash ?? 0,
@@ -91,7 +72,7 @@ export const seasonalChallenges = (
   records: CharacterRecords,
   character: string | undefined,
 ): ChallengeGroup[] => {
-  const loaded = manifest();
+  const loaded = defs();
 
   if (!loaded || character === undefined) {
     return [];
@@ -139,11 +120,8 @@ export const seasonalChallenges = (
 
 /** Payout counters rekeyed from profile unlock values to reward items */
 export const payoutsByReward = (rewards: OrderRewards): OrderRewards => {
-  const loaded = manifest();
   const byUnlockValue =
-    (loaded &&
-      constants(loaded)?.orderRewardsUnlockValueHashesToRewardItemHashes) ??
-    {};
+    globalConstants()?.orderRewardsUnlockValueHashesToRewardItemHashes ?? {};
   const rows: OrderRewards = {};
 
   for (const [character, counts] of Object.entries(rewards)) {
@@ -168,7 +146,7 @@ export const orderPayouts = (
   rewards: OrderRewards,
   character: string | undefined,
 ): OrderPayout[] => {
-  const loaded = manifest();
+  const loaded = defs();
 
   if (!loaded || character === undefined) {
     return [];

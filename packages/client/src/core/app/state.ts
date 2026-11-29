@@ -14,6 +14,7 @@ export interface AppState {
   matched: () => Matched;
   shown: () => number;
   query: () => string;
+  previewQuery: () => string | undefined;
   pinned: () => DimItem[];
   selected: () => DimItem[];
   isSelected: (item: DimItem) => boolean;

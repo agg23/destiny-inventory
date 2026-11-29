@@ -38,6 +38,7 @@ const SAVED = [
   "activities",
   "variables",
   "records",
+  "triumphScore",
   "orderRewards",
 ] as const;
 

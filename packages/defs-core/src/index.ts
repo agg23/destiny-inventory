@@ -20,6 +20,15 @@ export {
   type SlimItemSource,
   type SlimItem,
 } from "./projection.ts";
+export {
+  dropTarget,
+  gearByName,
+  recordReward,
+  REWARD_KINDS,
+  type DropRate,
+  type RewardKind,
+  type SlimRecordReward,
+} from "./records.ts";
 export { isShipped } from "./shipped.ts";
 export {
   materializeClosure,

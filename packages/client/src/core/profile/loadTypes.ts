@@ -33,6 +33,7 @@ export interface LoadResult {
   activities: CharacterActivities;
   variables: StringVariables;
   records: CharacterRecords;
+  triumphScore: number | undefined;
   orderRewards: OrderRewards;
 }
 

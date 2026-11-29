@@ -218,6 +218,7 @@ export const App = (props: { primed?: LoadResult; children?: JSX.Element }) => {
     matched,
     shown,
     query: query.typed,
+    previewQuery: query.previewQuery,
     pinned: selection.pinned,
     selected: selection.selected,
     isSelected: (item) => selection.selectedSet().has(item.id),

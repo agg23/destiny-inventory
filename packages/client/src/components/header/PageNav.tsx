@@ -7,6 +7,7 @@ const LABELS: Record<Tab, string> = {
   vault: "Vault",
   triage: "Triage",
   collections: "Collections",
+  triumphs: "Triumphs",
   activities: "Activities",
   todo: "Todo",
   history: "History",

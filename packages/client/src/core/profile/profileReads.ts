@@ -170,7 +170,13 @@ export const liveReferences = (profile: DestinyProfileResponse): number[] => {
 
 export type LiveFields = Pick<
   LoadResult,
-  "source" | "playing" | "activities" | "variables" | "records" | "orderRewards"
+  | "source"
+  | "playing"
+  | "activities"
+  | "variables"
+  | "records"
+  | "triumphScore"
+  | "orderRewards"
 >;
 
 /** The LoadResult fields read straight off a live profile */
@@ -180,5 +186,6 @@ export const liveFields = (profile: DestinyProfileResponse): LiveFields => ({
   activities: profile.characterActivities?.data ?? {},
   variables: stringVariables(profile),
   records: characterRecords(profile),
+  triumphScore: profile.profileRecords?.data?.activeScore,
   orderRewards: orderRewards(profile),
 });

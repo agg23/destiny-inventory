@@ -100,6 +100,10 @@ export type LookMode = (typeof LOOK_MODES)[number];
 
 export const BODIES = ["a", "b"] as const;
 
+export const TRIUMPH_TREES = ["triumphs", "seals"] as const;
+
+export type TriumphTree = (typeof TRIUMPH_TREES)[number];
+
 const PARAMS = {
   q: filled(""),
   guest: text(),
@@ -146,6 +150,9 @@ const PARAMS = {
   chest: ids(),
   legs: ids(),
   classitem: ids(),
+  tree: choice(TRIUMPH_TREES, "triumphs"),
+  node: count(),
+  incomplete: flag(),
 };
 
 export type Params = {
@@ -179,6 +186,7 @@ export const TABS = [
   "vault",
   "triage",
   "collections",
+  "triumphs",
   "activities",
   "todo",
   "history",
