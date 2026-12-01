@@ -1,7 +1,8 @@
 import type { DimItem } from "app/inventory/item-types";
+import type { DimStore } from "app/inventory/store-types";
 import { Show } from "solid-js";
 
-import { useOrnamentTarget } from "../core/collections/ornaments.ts";
+import { isOrnament, useOrnamentTarget } from "../core/collections/ornaments.ts";
 import type { Catalyst } from "../core/collections/types.ts";
 import { verdictMode, type ModeVerdict } from "../core/items/arrivals.ts";
 import { noteFor } from "../core/items/notes.ts";
@@ -10,6 +11,7 @@ import type { LoadResult } from "../core/profile/loadTypes.ts";
 import { VERDICT_ROW } from "./card/AegisNote.tsx";
 import { ItemDetails } from "./card/ItemDetails.tsx";
 import { ItemHead } from "./card/ItemHead.tsx";
+import { OrnamentItem } from "./card/OrnamentItem.tsx";
 import { AnchoredPanel } from "./lib/AnchoredPanel.tsx";
 
 interface Props {
@@ -22,6 +24,7 @@ interface Props {
   cost: CardCost | undefined;
   catalyst: Catalyst | undefined;
   loaded: LoadResult | undefined;
+  stores: DimStore[];
 }
 
 const RivalNote = (props: { verdict: ModeVerdict }) => (
@@ -52,6 +55,7 @@ const RivalNote = (props: { verdict: ModeVerdict }) => (
 );
 
 export const HoverCard = (props: Props) => {
+  const ornament = () => !!props.loaded && isOrnament(props.item.hash);
   const target = useOrnamentTarget(() => props.item, () => props.loaded);
 
   return (
@@ -63,11 +67,20 @@ export const HoverCard = (props: Props) => {
         notes={props.notes}
         cost={props.cost}
       />
-      <Show when={target()}>
+      <Show when={ornament() && target()}>
         {(fits) => (
-          <div class="flex justify-between gap-3 border-b px-4 py-2 text-xs">
-            <span class="shrink-0 text-muted-foreground">Applies to</span>
-            <span class="min-w-0 text-right">{fits().name}</span>
+          <div class="px-4 py-3 text-sm">
+            <div class="rounded-md bg-muted/50 p-2.5 ring-1 ring-foreground/10">
+              <Show when={fits().item} fallback={fits().name}>
+                {(base) => (
+                  <OrnamentItem
+                    item={base()}
+                    itemHashes={fits().itemHashes}
+                    stores={props.stores}
+                  />
+                )}
+              </Show>
+            </div>
           </div>
         )}
       </Show>

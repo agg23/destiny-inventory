@@ -11,6 +11,10 @@ import { defs } from "../profile/defs.ts";
 import { fakeItems } from "../profile/fakeItems.ts";
 import type { LoadResult } from "../profile/loadTypes.ts";
 
+export const isOrnament = (hash: number): boolean =>
+  defs()?.InventoryItem.getOptional(hash)?.itemSubType ===
+  DestinyItemSubType.Ornament;
+
 const ornamentTargets = cached(async () => {
   const { artifacts } = await loadConfig();
   const rows = hasArtifact(artifacts, "OrnamentTarget")
@@ -31,13 +35,7 @@ export const useOrnamentTarget = (
       const loaded = load();
       const ornament = hash();
 
-      if (!loaded || ornament === undefined) {
-        return undefined;
-      }
-
-      const definition = defs()?.InventoryItem.getOptional(ornament);
-
-      return definition?.itemSubType === DestinyItemSubType.Ornament
+      return loaded && ornament !== undefined && isOrnament(ornament)
         ? { loaded, ornament }
         : undefined;
     },
@@ -49,7 +47,7 @@ export const useOrnamentTarget = (
       }
 
       if ("label" in row) {
-        return { ornament, name: row.label, item: undefined };
+        return { ornament, name: row.label, item: undefined, itemHashes: [] };
       }
 
       const [first] = row.items;
@@ -58,7 +56,12 @@ export const useOrnamentTarget = (
           ? undefined
           : (await fakeItems(loaded, [first])).get(first);
 
-      return base && { ornament, name: base.name, item: base };
+      return base && {
+        ornament,
+        name: base.name,
+        item: base,
+        itemHashes: row.items,
+      };
     },
   );
 

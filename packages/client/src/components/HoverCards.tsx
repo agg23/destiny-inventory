@@ -1,4 +1,5 @@
 import type { DimItem } from "app/inventory/item-types";
+import type { DimStore } from "app/inventory/store-types";
 import { Show } from "solid-js";
 import { Portal } from "solid-js/web";
 
@@ -13,6 +14,7 @@ import { PerkCard } from "./PerkCard.tsx";
 interface Props {
   pinned: DimItem[];
   loaded: LoadResult | undefined;
+  stores: DimStore[];
 }
 
 export const HoverCards = (props: Props) => {
@@ -37,6 +39,7 @@ export const HoverCards = (props: Props) => {
                 props.loaded?.records ?? {},
               )}
               loaded={props.loaded}
+              stores={props.stores}
             />
           </Portal>
         )}

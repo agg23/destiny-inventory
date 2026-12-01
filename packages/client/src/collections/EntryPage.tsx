@@ -5,7 +5,8 @@ import { createMemo, createResource, For, Show, type JSX } from "solid-js";
 
 import { BackButton } from "../components/BackButton.tsx";
 import { ItemDetails } from "../components/card/ItemDetails.tsx";
-import { ItemHead, typeName } from "../components/card/ItemHead.tsx";
+import { ItemHead } from "../components/card/ItemHead.tsx";
+import { OrnamentItem } from "../components/card/OrnamentItem.tsx";
 import { ItemTile } from "../components/ItemTile.tsx";
 import { Loading } from "../components/lib/Loading.tsx";
 import { HEADING } from "../components/lib/text.ts";
@@ -307,24 +308,26 @@ export const EntryPage = () => {
 
                 <Show when={target()}>
                   {(fits) => (
-                    <Block title="Applies to">
-                      <Show when={fits().item} fallback={fits().name}>
-                        {(base) => (
-                          <A
-                            class="flex items-center gap-2"
-                            href={itemEntryHref(base())}
-                          >
-                            <ItemTile item={base()} badges={false} />
-                            <div>
-                              <div>{base().name}</div>
-                              <div class="text-xs text-muted-foreground">
-                                {typeName(base())}
-                              </div>
-                            </div>
-                          </A>
-                        )}
-                      </Show>
-                    </Block>
+                    <Show
+                      when={fits().item}
+                      fallback={
+                        <p class="text-sm text-muted-foreground">{fits().name}</p>
+                      }
+                    >
+                      {(base) => (
+                        <A
+                          class="w-fit max-w-full rounded-md bg-muted/50 p-2.5 ring-1 ring-foreground/10 hover:bg-muted"
+                          href={itemEntryHref(base())}
+                        >
+                          <OrnamentItem
+                            item={base()}
+                            itemHashes={fits().itemHashes}
+                            stores={app.stores()}
+                            icon={<ItemTile item={base()} badges={false} />}
+                          />
+                        </A>
+                      )}
+                    </Show>
                   )}
                 </Show>
 
