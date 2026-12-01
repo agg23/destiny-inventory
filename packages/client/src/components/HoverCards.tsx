@@ -12,7 +12,7 @@ import { PerkCard } from "./PerkCard.tsx";
 
 interface Props {
   pinned: DimItem[];
-  records: LoadResult["records"];
+  loaded: LoadResult | undefined;
 }
 
 export const HoverCards = (props: Props) => {
@@ -32,7 +32,11 @@ export const HoverCards = (props: Props) => {
               rollWarning={card().rollWarning}
               notes={card().notes}
               cost={card().cost}
-              catalyst={catalystForItem(card().item.hash, props.records)}
+              catalyst={catalystForItem(
+                card().item.hash,
+                props.loaded?.records ?? {},
+              )}
+              loaded={props.loaded}
             />
           </Portal>
         )}

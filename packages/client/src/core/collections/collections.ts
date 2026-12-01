@@ -3,11 +3,6 @@ import { plainString } from "app/search/text-utils";
 import { DestinyItemType } from "bungie-api-ts/destiny2";
 import { createSignal } from "solid-js";
 
-import type { SlimOrnament } from "@dvm/defs-core";
-
-import { fetchRecords } from "../api/artifacts.ts";
-import { cached } from "../api/cache.ts";
-import { loadConfig } from "../api/config.ts";
 import { defs } from "../profile/defs.ts";
 import type { Session } from "../profile/loadTypes.ts";
 import { buildCollections, entryKey, rarityOf } from "./build.ts";
@@ -59,14 +54,6 @@ export const cosmeticEntry = (index: Collections, item: DimItem): Cosmetic => ({
   collectibleHashes: Object.values(index.collectibles).flatMap((one) =>
     one.itemHash === item.hash ? [one.hash] : [],
   ),
-});
-
-/** Items an item-specific ornament applies to, read from the served index */
-export const ornamentTargets = cached(async () => {
-  const { artifacts } = await loadConfig();
-  const rows = await fetchRecords<SlimOrnament>(artifacts, "OrnamentTarget");
-
-  return new Map(rows.map((row) => [row.hash, row.items]));
 });
 
 /** Undefined for the snapshot paint's session, it has no definitions */

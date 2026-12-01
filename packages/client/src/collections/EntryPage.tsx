@@ -13,12 +13,9 @@ import { Button } from "../components/lib/zaidan/button.tsx";
 import { NoteEditor } from "../components/NoteEditor.tsx";
 import { BUNGIE } from "../core/api/bungie.ts";
 import { useApp } from "../core/app/state.ts";
-import {
-  entryForHash,
-  cosmeticEntry,
-  ornamentTargets,
-} from "../core/collections/collections.ts";
 import { collectionFilter } from "../core/collections/collectionSearch.ts";
+import { cosmeticEntry, entryForHash } from "../core/collections/collections.ts";
+import { useOrnamentTarget } from "../core/collections/ornaments.ts";
 import { sourceLabel } from "../core/collections/ownership.ts";
 import {
   CLASSES,
@@ -122,22 +119,19 @@ export const EntryPage = () => {
     },
   );
 
-  const entry = () => indexed() ?? standIn.latest;
+  const entry = () => {
+    const found = indexed();
 
-  const [target] = createResource(
-    () => {
-      const loaded = app.loaded();
+    if (found) {
+      return found;
+    }
 
-      return loaded ? { loaded, hash: Number(params.hash) } : undefined;
-    },
-    async ({ loaded, hash }) => {
-      const [first] = (await ornamentTargets()).get(hash) ?? [];
+    const cosmetic = standIn.latest;
 
-      return first === undefined
-        ? undefined
-        : (await fakeItems(loaded, [first])).get(first);
-    },
-  );
+    return cosmetic?.newestItemHash === Number(params.hash)
+      ? cosmetic
+      : undefined;
+  };
 
   const [versions] = createResource(
     () => {
@@ -154,6 +148,8 @@ export const EntryPage = () => {
 
     return found ? versions.latest?.get(found.newestItemHash) : undefined;
   };
+
+  const target = useOrnamentTarget(newest, app.loaded);
 
   const setKey = () => {
     const found = entry();
@@ -309,21 +305,25 @@ export const EntryPage = () => {
                   </ul>
                 </Block>
 
-                <Show when={target.latest}>
+                <Show when={target()}>
                   {(fits) => (
                     <Block title="Applies to">
-                      <A
-                        class="flex items-center gap-2"
-                        href={itemEntryHref(fits())}
-                      >
-                        <ItemTile item={fits()} badges={false} />
-                        <div>
-                          <div>{fits().name}</div>
-                          <div class="text-xs text-muted-foreground">
-                            {typeName(fits())}
-                          </div>
-                        </div>
-                      </A>
+                      <Show when={fits().item} fallback={fits().name}>
+                        {(base) => (
+                          <A
+                            class="flex items-center gap-2"
+                            href={itemEntryHref(base())}
+                          >
+                            <ItemTile item={base()} badges={false} />
+                            <div>
+                              <div>{base().name}</div>
+                              <div class="text-xs text-muted-foreground">
+                                {typeName(base())}
+                              </div>
+                            </div>
+                          </A>
+                        )}
+                      </Show>
                     </Block>
                   )}
                 </Show>

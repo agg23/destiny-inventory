@@ -69,10 +69,9 @@ export interface SlimVendorItem extends SlimReward {
   standIn: number | undefined;
 }
 
-export interface SlimOrnament {
-  hash: number;
-  items: number[];
-}
+export type SlimOrnament =
+  | { hash: number; items: number[] }
+  | { hash: number; label: string };
 
 export interface SlimModifier {
   hash: number;

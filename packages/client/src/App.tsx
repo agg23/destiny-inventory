@@ -332,7 +332,7 @@ export const App = (props: { primed?: LoadResult; children?: JSX.Element }) => {
 
         <HoverCards
           pinned={selection.pinned()}
-          records={session.current()?.records ?? {}}
+          loaded={session.current()}
         />
       </Show>
 

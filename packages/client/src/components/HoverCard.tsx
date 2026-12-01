@@ -1,10 +1,12 @@
 import type { DimItem } from "app/inventory/item-types";
 import { Show } from "solid-js";
 
+import { useOrnamentTarget } from "../core/collections/ornaments.ts";
 import type { Catalyst } from "../core/collections/types.ts";
 import { verdictMode, type ModeVerdict } from "../core/items/arrivals.ts";
 import { noteFor } from "../core/items/notes.ts";
 import type { CardCost } from "../core/items/preview.ts";
+import type { LoadResult } from "../core/profile/loadTypes.ts";
 import { VERDICT_ROW } from "./card/AegisNote.tsx";
 import { ItemDetails } from "./card/ItemDetails.tsx";
 import { ItemHead } from "./card/ItemHead.tsx";
@@ -19,6 +21,7 @@ interface Props {
   notes: string[];
   cost: CardCost | undefined;
   catalyst: Catalyst | undefined;
+  loaded: LoadResult | undefined;
 }
 
 const RivalNote = (props: { verdict: ModeVerdict }) => (
@@ -48,37 +51,49 @@ const RivalNote = (props: { verdict: ModeVerdict }) => (
   </Show>
 );
 
-export const HoverCard = (props: Props) => (
-  <AnchoredPanel class="item-tooltip hover-card" cursorX={props.cursorX}>
-    <ItemHead
-      item={props.item}
-      hideIcon
-      taggable
-      notes={props.notes}
-      cost={props.cost}
-    />
-    <Show
-      when={
-        props.item.id !== "0" &&
-        noteFor({ kind: "instance", targetId: props.item.id })
-      }
-    >
-      {(note) => (
-        <div class="tooltip-body">
-          <p class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">
-            {note()}
-          </p>
-        </div>
-      )}
-    </Show>
-    <Show when={props.verdict}>
-      {(verdict) => <RivalNote verdict={verdict()} />}
-    </Show>
-    <ItemDetails
-      item={props.item}
-      against={props.against}
-      hideRollWarning={!props.rollWarning}
-      catalyst={props.catalyst}
-    />
-  </AnchoredPanel>
-);
+export const HoverCard = (props: Props) => {
+  const target = useOrnamentTarget(() => props.item, () => props.loaded);
+
+  return (
+    <AnchoredPanel class="item-tooltip hover-card" cursorX={props.cursorX}>
+      <ItemHead
+        item={props.item}
+        hideIcon
+        taggable
+        notes={props.notes}
+        cost={props.cost}
+      />
+      <Show when={target()}>
+        {(fits) => (
+          <div class="flex justify-between gap-3 border-b px-4 py-2 text-xs">
+            <span class="shrink-0 text-muted-foreground">Applies to</span>
+            <span class="min-w-0 text-right">{fits().name}</span>
+          </div>
+        )}
+      </Show>
+      <Show
+        when={
+          props.item.id !== "0" &&
+          noteFor({ kind: "instance", targetId: props.item.id })
+        }
+      >
+        {(note) => (
+          <div class="tooltip-body">
+            <p class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">
+              {note()}
+            </p>
+          </div>
+        )}
+      </Show>
+      <Show when={props.verdict}>
+        {(verdict) => <RivalNote verdict={verdict()} />}
+      </Show>
+      <ItemDetails
+        item={props.item}
+        against={props.against}
+        hideRollWarning={!props.rollWarning}
+        catalyst={props.catalyst}
+      />
+    </AnchoredPanel>
+  );
+};

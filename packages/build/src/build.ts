@@ -33,7 +33,6 @@ import {
   slimVendor,
   skullTable,
   type SlimItemSource,
-  type SlimOrnament,
   type SlimVendorItem,
   type Tables,
 } from "@dvm/defs-core";
@@ -46,6 +45,7 @@ import {
   table,
   type RawTable,
 } from "./manifest.ts";
+import { buildOrnamentTargets } from "./ornamentTargets.ts";
 import { ARTIFACT_ROOT, CACHE_ROOT, DATA_ROOT } from "./paths.ts";
 
 const AEGIS_DATA = join(DATA_ROOT, "aegis.json");
@@ -462,15 +462,6 @@ const main = async () => {
     }
   }
 
-  // Universal ornaments fit a whole slot and get no link
-  const ornaments = [...fits].flatMap(([hash, targets]): SlimOrnament[] => {
-    const names = new Set(
-      [...targets].map((one) => tables.items[one]?.displayProperties.name),
-    );
-
-    return names.size === 1 ? [{ hash, items: [...targets] }] : [];
-  });
-
   const rewards = [...rewardHashes].flatMap((hash) => {
     const item = tables.items[hash];
 
@@ -489,7 +480,7 @@ const main = async () => {
   await emit("ActivityReward", rewards);
   await emit("ActivityChallenge", challenges);
   await emit("VendorItem", vendorItems);
-  await emit("OrnamentTarget", ornaments);
+  await emit("OrnamentTarget", buildOrnamentTargets(fits, tables.items));
 
   const looks = await buildLooks(
     shipped,
