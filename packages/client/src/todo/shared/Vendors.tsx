@@ -23,7 +23,24 @@ import { readable } from "../../core/activities/activities.ts";
 import { tileKey } from "../../core/profile/fakeItems.ts";
 import { nextDailyReset } from "../../core/todo/reset.ts";
 import { visitEndsAt } from "../../core/todo/vendors.ts";
-import type { Offer, Slot, VendorState } from "../../core/todo/vendorTypes.ts";
+import type {
+  Offer,
+  Slot,
+  VendorState,
+  Watch,
+} from "../../core/todo/vendorTypes.ts";
+
+const BlankTile = () => (
+  <span class="item-tile small cursor-default border-foreground/10 bg-card" />
+);
+
+const BlankTiles = (props: { count: number }) => (
+  <div class="flex flex-wrap gap-1">
+    <For each={Array.from({ length: props.count }, (_, at) => at)}>
+      {() => <BlankTile />}
+    </For>
+  </div>
+);
 
 const OfferRow = (props: { offer: Offer; now: number }) => (
   <TableRow
@@ -111,6 +128,7 @@ const SlotTiles = (props: {
         {(one) => (
           <Show
             when={props.items.get(tileKey(one.vendor, one.vendorItemIndex))}
+            fallback={<BlankTile />}
           >
             {(item) => <ItemTile item={item()} onSelect={props.onSelect} />}
           </Show>
@@ -185,6 +203,7 @@ export const VendorSection = (props: {
                     when={props.items.get(
                       tileKey(one.vendor, one.vendorItemIndex),
                     )}
+                    fallback={<BlankTile />}
                   >
                     {(item) => (
                       <ItemTile
@@ -220,6 +239,56 @@ export const VendorSection = (props: {
         </Table>
       </div>
     </Show>
+  </section>
+);
+
+/** Holds a watched vendor's space until its stock loads */
+export const VendorPlaceholder = (props: { name: string; watch: Watch }) => (
+  <section class={SECTION}>
+    <Heading>{props.name}</Heading>
+
+    <Switch
+      fallback={
+        <div class={TABLE_FRAME}>
+          <Table>
+            <TableBody>
+              <For each={props.watch.only ?? props.watch.pursuits ?? []}>
+                {() => (
+                  <TableRow>
+                    <TableCell>
+                      <span class="flex items-center">
+                        <span class="size-(--icon-sm)" />
+                        {"\u00a0"}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </For>
+            </TableBody>
+          </Table>
+        </div>
+      }
+    >
+      <Match when={props.watch.mode === "claims"}>
+        <div class="flex flex-wrap gap-4">
+          <For each={props.watch.tileCounts}>
+            {(count) => (
+              <div class="flex flex-col gap-1">
+                <span class={LABEL}>{"\u00a0"}</span>
+                <BlankTiles count={count} />
+              </div>
+            )}
+          </For>
+        </div>
+      </Match>
+      <Match when={props.watch.tileCounts}>
+        {(counts) => (
+          <div class="flex flex-col gap-1">
+            <For each={counts()}>{(count) => <BlankTiles count={count} />}</For>
+          </div>
+        )}
+      </Match>
+    </Switch>
   </section>
 );
 

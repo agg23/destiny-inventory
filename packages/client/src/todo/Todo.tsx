@@ -1,6 +1,13 @@
 import { useNavigate } from "@solidjs/router";
 import type { DimItem } from "app/inventory/item-types";
-import { createMemo, createResource, For, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createResource,
+  For,
+  on,
+  Show,
+} from "solid-js";
 
 import { useCollectionData } from "../collections/shared/collectionData.ts";
 import { CharacterPicker } from "../components/CharacterPicker.tsx";
@@ -32,22 +39,30 @@ import {
   type Order,
 } from "../core/todo/orders.ts";
 import { fetchVendorState, lastVendorFetch } from "../core/todo/vendorFetch.ts";
+import { xurPresent } from "../core/todo/reset.ts";
 import {
   priorityOffers,
   rankResets,
   readVendors,
+  vendorDef,
 } from "../core/todo/vendors.ts";
 import type {
   Priority,
   RankReset,
   VendorState,
+  Watch,
 } from "../core/todo/vendorTypes.ts";
+import { WATCHED } from "../core/todo/watched.ts";
 import { itemEntryHref } from "../core/url.ts";
 import { Challenges } from "./shared/Challenges.tsx";
 import { held } from "../core/held.ts";
 import { ClaimedLog, OrderCard } from "./shared/Orders.tsx";
 import { deadlines, Resets, type Deadline } from "./shared/Resets.tsx";
-import { IdleVendors, VendorSection } from "./shared/Vendors.tsx";
+import {
+  IdleVendors,
+  VendorPlaceholder,
+  VendorSection,
+} from "./shared/Vendors.tsx";
 
 const hasStock = (vendor: VendorState): boolean =>
   vendor.slots.length > 0 || vendor.offers.length > 0 || vendor.rows.length > 0;
@@ -84,35 +99,90 @@ export const Todo = () => {
   );
   const log = createMemo(() => orderLedger().log, undefined, held<Claimed>());
   const challenges = createMemo(
-    () => seasonalChallenges(app.loaded()?.records ?? {}, app.active()?.id),
+    () => {
+      const loaded = app.loaded();
+
+      // The challenge list is in the defs, blank cards in the usual counts
+      if (!loaded?.session.support.size) {
+        return (["daily", "weekly"] as const).map((period) => ({
+          period,
+          challenges: Array.from(
+            { length: period === "daily" ? 3 : 4 },
+            (_, at) => ({
+              hash: at,
+              name: "\u00a0",
+              description: "",
+              progress: 0,
+              goal: 0,
+              complete: false,
+              redeemed: false,
+            }),
+          ),
+        }));
+      }
+
+      return seasonalChallenges(loaded.records, app.active()?.id);
+    },
     undefined,
     held<ChallengeGroup>(),
   );
   const payouts = createMemo(
-    () =>
-      orderPayouts(app.loaded()?.orderRewards ?? {}, app.active()?.id).filter(
-        (one) => one.waiting > 0,
-      ),
-    undefined,
-    held<OrderPayout>(),
-  );
-
-  const [vendors] = createResource(
     () => {
       const loaded = app.loaded();
       const character = app.active()?.id;
 
-      return loaded && character ? { loaded, character } : undefined;
+      // Names need defs, the counts don't
+      if (!loaded?.session.support.size) {
+        const counts =
+          character === undefined
+            ? {}
+            : (loaded?.orderRewards[character] ?? {});
+
+        return Object.entries(counts).flatMap(([hash, waiting]) =>
+          waiting > 0
+            ? [{ itemHash: Number(hash), name: "\u00a0", waiting }]
+            : [],
+        );
+      }
+
+      return orderPayouts(loaded.orderRewards, character).filter(
+        (one) => one.waiting > 0,
+      );
     },
-    ({ loaded, character }) =>
-      fetchVendorState(
+    undefined,
+    held<OrderPayout>(),
+  );
+
+  const character = createMemo(() => app.active()?.id);
+
+  const [vendors, { refetch: refetchVendors }] = createResource(
+    character,
+    (id) => {
+      // Set whenever there's a character
+      const loaded = app.loaded()!;
+
+      return fetchVendorState(
         loaded.session.membership,
-        character,
+        id,
         loaded.stores
           .filter((store) => !store.isVault)
           .map((store) => ({ id: store.id, classType: store.classType })),
-      ),
+      );
+    },
     { initialValue: lastVendorFetch(app.active()?.id) },
+  );
+
+  createEffect(
+    on(
+      app.loaded,
+      () => {
+        // Refetching mid-boot drops the fetch in flight
+        if (!vendors.loading) {
+          void refetchVendors();
+        }
+      },
+      { defer: true },
+    ),
   );
 
   const stock = createMemo(
@@ -132,6 +202,30 @@ export const Todo = () => {
     },
     undefined,
     held<VendorState>(),
+  );
+  const waiting = createMemo(
+    () =>
+      stock().length === 0 &&
+      (vendors.loading || !app.loaded()?.session.support.size),
+  );
+  const pending = createMemo(
+    () => {
+      const named = !!app.loaded()?.session.support.size;
+
+      return WATCHED.filter(
+        (watch) => watch.mode !== "visit" || xurPresent(settled()),
+      ).map((watch) => ({
+        watch,
+        name:
+          watch.name ??
+          (named
+            ? vendorDef(watch.vendor)?.displayProperties.name
+            : undefined) ??
+          "\u00a0",
+      }));
+    },
+    undefined,
+    held<{ watch: Watch; name: string }>(),
   );
   const idle = createMemo(
     () => stock().filter((vendor) => !hasStock(vendor)),
@@ -255,18 +349,27 @@ export const Todo = () => {
           )}
         </TableSection>
 
-        <For each={stock().filter(hasStock)}>
-          {(vendor) => (
-            <VendorSection
-              vendor={vendor}
-              items={offered()}
-              now={now()}
-              values={values()}
-              collected={collected}
-              onSelect={openEntry}
-            />
-          )}
-        </For>
+        <Show
+          when={!waiting()}
+          fallback={
+            <For each={pending()}>
+              {(one) => <VendorPlaceholder name={one.name} watch={one.watch} />}
+            </For>
+          }
+        >
+          <For each={stock().filter(hasStock)}>
+            {(vendor) => (
+              <VendorSection
+                vendor={vendor}
+                items={offered()}
+                now={now()}
+                values={values()}
+                collected={collected}
+                onSelect={openEntry}
+              />
+            )}
+          </For>
+        </Show>
 
         <IdleVendors vendors={idle()} now={now()} />
 

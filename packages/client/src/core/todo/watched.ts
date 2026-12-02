@@ -43,6 +43,7 @@ export const WATCHED: Watch[] = [
     mode: "rotation",
     rows: BRIGHT_DUST_ROWS,
     currency: BRIGHT_DUST,
+    tileCounts: [8, 10],
   },
   {
     vendor: XUR,
@@ -54,6 +55,8 @@ export const WATCHED: Watch[] = [
     ],
     skip: [EXOTIC_ENGRAM],
     currency: STRANGE_COIN,
+    // TODO: Count the weapon row on Friday
+    tileCounts: [7, 8],
   },
   {
     vendor: ADA,
@@ -61,8 +64,14 @@ export const WATCHED: Watch[] = [
     rows: [[ADA]],
     categories: ["category_materials_exchange"],
     currency: GLIMMER,
+    tileCounts: [6],
   },
-  { vendor: 153857624, mode: "claims", name: "Zavala" },
+  {
+    vendor: 153857624,
+    mode: "claims",
+    name: "Zavala",
+    tileCounts: [5, 10],
+  },
   { vendor: 3949128738, mode: "offers", only: EXCHANGE },
   {
     vendor: 3347378076,

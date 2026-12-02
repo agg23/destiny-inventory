@@ -52,7 +52,15 @@ export const currentStores = (): DimStore[] =>
 // A move dispatches more than once
 export const subscribeStores = (
   listener: (stores: DimStore[]) => void,
-): (() => void) => store.subscribe(() => listener(currentStores()));
+): (() => void) =>
+  store.subscribe(() => {
+    const stores = currentStores();
+
+    // Empty mid-seed, between setCurrentAccount and update
+    if (stores.length > 0) {
+      listener(stores);
+    }
+  });
 
 let movesInFlight = 0;
 let lastMoveAt = 0;

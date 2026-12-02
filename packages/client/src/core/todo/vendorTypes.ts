@@ -23,6 +23,8 @@ export interface Watch {
   // Stack label of stock the vendor stops offering once you hold it
   owned?: string;
   pursuits?: number[];
+  // Tiles per row, or per slot for claims, drawn while loading
+  tileCounts?: number[];
 }
 
 export type VendorItems = Record<number, SlimVendorItem>;

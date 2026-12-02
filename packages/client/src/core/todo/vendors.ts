@@ -31,7 +31,7 @@ import {
 } from "./watched.ts";
 
 // Shipped vendor defs are trimmed from DIM's type
-const vendorDef = (hash: number): SlimVendor | undefined =>
+export const vendorDef = (hash: number): SlimVendor | undefined =>
   defs()?.Vendor.getOptional(hash) as SlimVendor | undefined;
 
 const DISPLAY_ONLY = VendorItemStatus.DisplayOnly;
@@ -450,7 +450,7 @@ export const rankResets = (
     // Hawthorne, Rahool, and Xur reset but never send currentResetCount
     if (
       !progression ||
-      !def ||
+      (!def && !!defs()) ||
       (typeof progression.currentResetCount !== "number" &&
         !unadvertisedResettableVendors.includes(progression.progressionHash)) ||
       seen.has(progression.progressionHash)
@@ -466,7 +466,8 @@ export const rankResets = (
 
     found.push({
       vendor: Number(vendor),
-      name: def.displayProperties.name,
+      // Names need defs, the ranks don't
+      name: def?.displayProperties.name ?? "\u00a0",
       rank: progression.level,
       cap: progression.levelCap,
       resets: progression.currentResetCount,
